@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VideoStream | Sign In</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #5b1717;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px;
+    }
+
+    .login-box {
+      background: #1a1a1a;
+      padding: 30px;
+      border-radius: 8px;
+      width: min(100%, 380px);
+      text-align: center;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 {
+      color: white;
+      margin: 0 0 22px;
+      font-size: 28px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 9px 0;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 12px;
+      background: #781838;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #9b2148;
+    }
+
+    a {
+      display: inline-block;
+      color: #ffd8d8;
+      margin-top: 18px;
+      text-decoration: none;
+    }
+
+    .message {
+      min-height: 22px;
+      color: #ffd8d8;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <main class="login-box">
+    <h1>Sign In</h1>
+
+    <form id="loginForm">
+      <input id="email" type="email" placeholder="Email" autocomplete="email" required>
+      <input id="phoneNumber" type="tel" placeholder="Phone number" autocomplete="tel" required>
+      <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+      <button type="submit">Login</button>
+    </form>
+
+    <div id="message" class="message" role="status"></div>
+    <a href="index.html">Create an account</a>
+  </main>
+
+  <script>
+    const form = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "Signing in...";
+
+      const payload = {
+        email: document.getElementById("email").value,
+        phoneNumber: document.getElementById("phoneNumber").value,
+        password: document.getElementById("password").value,
+      };
+
+      try {
+        const response = await fetch("/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          message.textContent = data.message || "Login failed";
+          return;
+        }
+
+        localStorage.setItem("videostreamUser", JSON.stringify(data.user));
+        window.location.href = "home.html";
+      } catch (error) {
+        message.textContent = "Server is not available. Please try again.";
+      }
+    });
+  </script>
+</body>
+</html>

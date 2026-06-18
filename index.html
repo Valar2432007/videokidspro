@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Watch, upload, and discuss videos on VideoStream.">
+  <title>VideoStream | Create Account</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: #5b1717;
+      color: #fff;
+    }
+
+    .stream-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding: 15px 4%;
+      background: #f9f0f0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #5b0f0f;
+      font-weight: 700;
+    }
+
+    .logo-placeholder {
+      width: 40px;
+      height: 40px;
+      background: #781838;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+    }
+
+    .search-bar {
+      flex: 1 1 280px;
+      max-width: 440px;
+    }
+
+    .search-bar input,
+    .form-card input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #d8caca;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: #5b0f0f;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 36px;
+      align-items: start;
+      padding: 48px 4%;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .intro h1 {
+      margin: 0 0 14px;
+      font-size: clamp(34px, 5vw, 56px);
+      line-height: 1.05;
+    }
+
+    .intro p {
+      max-width: 620px;
+      color: #f0dddd;
+      font-size: 18px;
+      line-height: 1.55;
+    }
+
+    .form-card {
+      background: #1a1a1a;
+      padding: 28px;
+      border-radius: 8px;
+      border: 1px solid #312323;
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.22);
+    }
+
+    .form-card h2 {
+      margin-top: 0;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      color: #f0dddd;
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px 16px;
+      background: #781838;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #9b2148;
+    }
+
+    .message {
+      min-height: 22px;
+      margin-top: 14px;
+      color: #ffd8d8;
+    }
+
+    @media (max-width: 760px) {
+      .stream-header,
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .stream-header {
+        align-items: stretch;
+      }
+
+      main {
+        padding-top: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="stream-header">
+    <div class="logo-area">
+      <div class="logo-placeholder">&gt;</div>
+      <span>VideoStream</span>
+    </div>
+
+    <div class="search-bar">
+      <input type="search" placeholder="Search videos">
+    </div>
+
+    <nav class="nav-links">
+      <a href="home.html">Home</a>
+      <a href="signin.html">Sign In</a>
+      <a href="uploadvideo.html">Upload</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>VideoStream</h1>
+      <p>Watch videos, share uploads, and keep conversations in one simple place. Create an account to start using your channel tools.</p>
+    </section>
+
+    <section class="form-card" aria-labelledby="register-title">
+      <h2 id="register-title">Create Account</h2>
+      <form id="registerForm">
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="email" required>
+        </div>
+
+        <div class="field">
+          <label for="phoneNumber">Phone Number</label>
+          <input id="phoneNumber" type="tel" autocomplete="tel" required>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="new-password" required>
+        </div>
+
+        <button type="submit">Get Started</button>
+        <div id="message" class="message" role="status"></div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("registerForm");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "Creating account...";
+
+      const payload = {
+        email: document.getElementById("email").value,
+        phoneNumber: document.getElementById("phoneNumber").value,
+        password: document.getElementById("password").value,
+      };
+
+      try {
+        const response = await fetch("/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          message.textContent = data.message || "Registration failed";
+          return;
+        }
+
+        window.location.href = "signin.html";
+      } catch (error) {
+        message.textContent = "Server is not available. Please try again.";
+      }
+    });
+  </script>
+</body>
+</html>

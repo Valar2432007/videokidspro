@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VideoStream Home</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #5b1717;
+      color: #fff;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      padding: 16px 4%;
+      background: #f9f0f0;
+      color: #5b0f0f;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    .search {
+      width: min(100%, 420px);
+      padding: 11px 14px;
+      border: 1px solid #d8caca;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 18px 4%;
+      background: #461111;
+    }
+
+    nav a,
+    nav button {
+      color: #fff;
+      background: #781838;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 13px;
+      font: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    main {
+      padding: 28px 4% 44px;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .page-title {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+
+    .muted {
+      color: #f0dddd;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-top: 24px;
+    }
+
+    .video-card {
+      background: #1a1a1a;
+      border: 1px solid #312323;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .video-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0f0f0f;
+      display: grid;
+      place-items: center;
+      color: #cfcaca;
+    }
+
+    .video-frame a {
+      color: #ffd8d8;
+    }
+
+    .video-card video,
+    .video-card iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .video-body {
+      padding: 16px;
+    }
+
+    .video-body h2 {
+      margin: 0 0 10px;
+      font-size: 20px;
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #f0dddd;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
+    .like-button,
+    .comment-form button {
+      background: #781838;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 12px;
+      cursor: pointer;
+    }
+
+    .comment-form {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .comment-form input {
+      width: 100%;
+      padding: 10px;
+      border: 0;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    .comments {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .comment {
+      background: #f1f1f1;
+      color: #111;
+      padding: 8px;
+      border-radius: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 720px) {
+      header {
+        align-items: stretch;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>VideoStream</h1>
+    <input id="search" class="search" type="search" placeholder="Search videos">
+    <a href="signin.html">Sign In</a>
+  </header>
+
+  <nav>
+    <a href="home.html">Home</a>
+    <a href="uploadvideo.html">Upload Video</a>
+    <button type="button" id="historyButton">History</button>
+    <button type="button" id="channelButton">Your Channel</button>
+    <button type="button" id="logoutButton">Logout</button>
+  </nav>
+
+  <main>
+    <h2 class="page-title">Welcome to VideoStream</h2>
+    <p class="muted">Watch videos, like your favorites, and join the conversation.</p>
+
+    <section id="videoGrid" class="video-grid" aria-live="polite"></section>
+  </main>
+
+  <script>
+    const videoGrid = document.getElementById("videoGrid");
+    const search = document.getElementById("search");
+    let videos = [];
+    let comments = [];
+
+    function youtubeEmbedUrl(url) {
+      const match = String(url || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([^&?/]+)/);
+      return match ? `https://www.youtube.com/embed/${match[1]}` : "";
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function renderVideoFrame(video) {
+      const url = video.videoUrl || video.url || "";
+      const youtubeUrl = youtubeEmbedUrl(url);
+
+      if (youtubeUrl) {
+        return `<iframe src="${youtubeUrl}" title="${escapeHtml(video.title)}" allowfullscreen></iframe>`;
+      }
+
+      if (url) {
+        return `<video src="${escapeHtml(url)}" controls></video>`;
+      }
+
+      return `<span>No video URL yet</span>`;
+    }
+
+    function renderVideos() {
+      const query = search.value.trim().toLowerCase();
+      const visibleVideos = videos.filter((video) => video.title.toLowerCase().includes(query));
+
+      if (!visibleVideos.length) {
+        videoGrid.innerHTML = '<p class="muted">No videos found.</p>';
+        return;
+      }
+
+      videoGrid.innerHTML = visibleVideos.map((video) => {
+        const videoComments = comments.filter((comment) => Number(comment.videoId) === Number(video.id));
+
+        return `
+          <article class="video-card">
+            <div class="video-frame">${renderVideoFrame(video)}</div>
+            <div class="video-body">
+              <h2>${escapeHtml(video.title)}</h2>
+              <div class="stats">
+                <span>${Number(video.views) || 0} views</span>
+                <span class="likes" data-likes-for="${video.id}">${Number(video.likes) || 0} likes</span>
+              </div>
+              <button class="like-button" type="button" data-like-id="${video.id}">Like</button>
+
+              <form class="comment-form" data-comment-form="${video.id}">
+                <input name="comment" type="text" placeholder="Write a comment..." required>
+                <button type="submit">Post Comment</button>
+              </form>
+
+              <div class="comments">
+                ${videoComments.map((comment) => `<div class="comment">${escapeHtml(comment.text)}</div>`).join("")}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function loadHome() {
+      const [videosResponse, commentsResponse] = await Promise.all([
+        fetch("/videos"),
+        fetch("/comments"),
+      ]);
+
+      videos = await videosResponse.json();
+      comments = await commentsResponse.json();
+      renderVideos();
+    }
+
+    videoGrid.addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-like-id]");
+
+      if (!button) {
+        return;
+      }
+
+      const response = await fetch(`/videos/${button.dataset.likeId}/like`, { method: "POST" });
+      const data = await response.json();
+
+      if (response.ok) {
+        const video = videos.find((item) => Number(item.id) === Number(button.dataset.likeId));
+        video.likes = data.likes;
+        renderVideos();
+      }
+    });
+
+    videoGrid.addEventListener("submit", async (event) => {
+      const form = event.target.closest("[data-comment-form]");
+
+      if (!form) {
+        return;
+      }
+
+      event.preventDefault();
+
+      const input = form.elements.comment;
+      const response = await fetch("/comments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          videoId: Number(form.dataset.commentForm),
+          text: input.value,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        comments.push(data.comment);
+        input.value = "";
+        renderVideos();
+      } else {
+        alert(data.message || "Could not add comment");
+      }
+    });
+
+    search.addEventListener("input", renderVideos);
+
+    document.getElementById("historyButton").addEventListener("click", async () => {
+      const response = await fetch("/history");
+      const history = await response.json();
+      alert(history.join("\n") || "No watch history yet");
+    });
+
+    document.getElementById("channelButton").addEventListener("click", async () => {
+      const response = await fetch("/channel");
+      const channel = await response.json();
+      alert(`${channel.channelName}\nSubscribers: ${channel.subscribers}\nVideos: ${channel.totalVideos}`);
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", () => {
+      localStorage.removeItem("videostreamUser");
+      window.location.href = "signin.html";
+    });
+
+    loadHome().catch(() => {
+      videoGrid.innerHTML = '<p class="muted">Could not load videos. Start the server and refresh.</p>';
+    });
+  </script>
+</body>
+</html>

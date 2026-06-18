@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VideoStream | Upload Video</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: #5b1717;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    main {
+      width: min(100%, 460px);
+      background: #1a1a1a;
+      border: 1px solid #312323;
+      border-radius: 8px;
+      padding: 30px;
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.22);
+    }
+
+    h1 {
+      margin: 0 0 20px;
+      font-size: 28px;
+    }
+
+    label {
+      display: block;
+      color: #f0dddd;
+      margin: 16px 0 7px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 0;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    button,
+    a {
+      display: inline-block;
+      border-radius: 8px;
+      font-size: 16px;
+      text-decoration: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 20px;
+      background: #781838;
+      color: #fff;
+      border: 0;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    a {
+      color: #ffd8d8;
+      margin-top: 18px;
+    }
+
+    .message {
+      min-height: 22px;
+      margin-top: 14px;
+      color: #ffd8d8;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Upload Video</h1>
+
+    <form id="uploadForm">
+      <label for="title">Video title</label>
+      <input id="title" type="text" placeholder="Cartoon Video" required>
+
+      <label for="videoUrl">Video URL</label>
+      <input id="videoUrl" type="url" placeholder="https://youtu.be/example" required>
+
+      <button type="submit">Upload</button>
+      <div id="message" class="message" role="status"></div>
+    </form>
+
+    <a href="home.html">Back to home</a>
+  </main>
+
+  <script>
+    const form = document.getElementById("uploadForm");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "Uploading...";
+
+      try {
+        const response = await fetch("/upload-video", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: document.getElementById("title").value,
+            videoUrl: document.getElementById("videoUrl").value,
+          }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          message.textContent = data.message || "Upload failed";
+          return;
+        }
+
+        window.location.href = "home.html";
+      } catch (error) {
+        message.textContent = "Server is not available. Please try again.";
+      }
+    });
+  </script>
+</body>
+</html>
